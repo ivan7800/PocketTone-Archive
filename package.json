@@ -1,0 +1,10 @@
+{
+  "name": "pockettone-archive-pro",
+  "version": "3.3.0",
+  "private": true,
+  "description": "Offline vintage pocket keyboard museum for GitHub Pages.",
+  "scripts": {
+    "test": "node --check app.js && node tests/smoke-check.mjs"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#c4bbb0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="description" content="PocketTone Archive Pro — offline vintage keyboard, sequencer, lesson and rhythm studio.">
+  <title>PocketTone Archive Pro v3.3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ACHIEVEMENT POPUP -->
+<div id="achievement-popup" class="hidden" role="status" aria-live="polite">
+  <div id="ach-icon"></div>
+  <div id="ach-text">
+    <div id="ach-title"></div>
+    <div id="ach-desc"></div>
+  </div>
+</div>
+
+<!-- FULLSCREEN OVERLAY for performance mode -->
+<div id="perf-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Performance mode">
+  <div id="perf-inner">
+    <div id="perf-model-name"></div>
+    <div id="perf-lcd">
+      <div id="perf-line1"><span id="perf-voice"></span><span id="perf-bpm"></span></div>
+      <div id="perf-message">PERFORMANCE MODE</div>
+    </div>
+    <div id="perf-lights-row"></div>
+    <div id="perf-keyboard"></div>
+    <div id="perf-footer">
+      <button class="perf-btn" id="perf-oct-down">OCT ▼</button>
+      <span id="perf-oct">+0</span>
+      <button class="perf-btn" id="perf-oct-up">OCT ▲</button>
+      <button class="perf-btn" id="perf-rhythm-toggle">▶ BEAT</button>
+      <select id="perf-voice-select"></select>
+      <button class="perf-btn perf-exit" id="perf-exit">✕ EXIT</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <header id="top-bar">
+    <div id="brand">
+      <span id="brand-logo">◈</span>
+      <span id="brand-name">PocketTone</span>
+      <span id="brand-sub">ARCHIVE PRO v3.3</span>
+    </div>
+    <div id="top-controls">
+      <div class="ctrl-group">
+        <label class="ctrl-label">MODEL</label>
+        <select id="model-select"></select>
+      </div>
+      <div class="ctrl-group">
+        <label class="ctrl-label">SKIN</label>
+        <select id="skin-select">
+          <option value="auto">Auto</option>
+          <option value="classic-cream">Classic Cream</option>
+          <option value="dark-studio">Dark Studio</option>
+          <option value="toy-red">Toy Red</option>
+          <option value="catalog-1983">Catalog 1983</option>
+          <option value="worn-vintage">Worn Vintage</option>
+          <option value="lcd-green">LCD Green</option>
+          <option value="midnight-blue">Midnight Blue</option>
+        </select>
+      </div>
+      <button id="btn-museum" class="top-btn">⊞ MUSEUM</button>
+      <button id="btn-achievements" class="top-btn">🏆 AWARDS</button>
+      <button id="btn-fullscreen" class="top-btn">⛶ PERF</button>
+      <button id="btn-help" class="top-btn">? HELP</button>
+    </div>
+  </header>
+
+  <!-- DEVICE BODY -->
+  <main id="device-body">
+
+    <!-- MODEL LABEL STRIP (visual identity per model) -->
+    <div id="model-strip">
+      <div id="model-strip-name"></div>
+      <div id="model-strip-leds">
+        <span class="strip-led" id="sled-0"></span>
+        <span class="strip-led" id="sled-1"></span>
+        <span class="strip-led" id="sled-2"></span>
+        <span class="strip-led active" id="sled-3"></span>
+      </div>
+      <div id="model-strip-era"></div>
+    </div>
+
+    <!-- LCD -->
+    <section id="lcd-panel">
+      <div id="lcd-screen">
+        <div id="lcd-line1">
+          <span id="lcd-model">POCKET P-1</span>
+          <span id="lcd-mode-badge">STOP</span>
+        </div>
+        <div id="lcd-line2">
+          <span id="lcd-voice">PIANO TOY</span>
+          <span id="lcd-rhythm-name">MARCH</span>
+        </div>
+        <div id="lcd-line3">
+          <span id="lcd-bpm">♩120</span>
+          <span id="lcd-memory">MEM 0/100</span>
+          <span id="lcd-octave">OCT +0</span>
+          <span id="lcd-diff">NORMAL</span>
+        </div>
+        <div id="lcd-message">READY — PRESS A KEY</div>
+      </div>
+      <div id="lcd-right">
+        <div id="beat-leds">
+          <div class="beat-led" id="beat-0"></div>
+          <div class="beat-led" id="beat-1"></div>
+          <div class="beat-led" id="beat-2"></div>
+          <div class="beat-led" id="beat-3"></div>
+        </div>
+        <!-- Metronome pendulum -->
+        <div id="metronome-wrap">
+          <div id="metronome-arm">
+            <div id="metronome-bob"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOICE + RHYTHM + MODE PANEL -->
+    <section id="control-panel">
+      <div class="ctrl-section" id="voice-section">
+        <div class="section-label">VOICE</div>
+        <div id="voice-buttons" class="btn-grid"></div>
+      </div>
+      <div class="ctrl-section" id="rhythm-section">
+        <div class="section-label">RHYTHM</div>
+        <div id="rhythm-buttons" class="btn-grid"></div>
+      </div>
+      <div class="ctrl-section" id="mode-section">
+        <div class="section-label">MODE</div>
+        <div class="btn-grid">
+          <button class="mode-btn" id="btn-demo">▶ DEMO</button>
+          <button class="mode-btn" id="btn-lesson">♪ LESSON</button>
+          <button class="mode-btn" id="btn-arcade">🕹 ARCADE</button>
+          <button class="mode-btn" id="btn-song-editor">✏ SONGS</button>
+          <button class="mode-btn" id="btn-rhythm-editor">⬛ BEATS</button>
+          <button class="mode-btn" id="btn-presets">◈ PRESETS</button>
+          <button class="mode-btn" id="btn-settings">⚙ FX</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEYBOARD SECTION -->
+    <section id="keyboard-section">
+      <div id="lesson-lights-row"></div>
+      <div id="keyboard-scroll-wrap">
+        <div id="keyboard-container"></div>
+      </div>
+      <div id="keyboard-footer">
+        <div id="octave-controls">
+          <button class="oct-btn" id="btn-oct-down">OCT ▼</button>
+          <span id="oct-display">+0</span>
+          <button class="oct-btn" id="btn-oct-up">OCT ▲</button>
+        </div>
+        <div id="diff-controls">
+          <label class="ctrl-label">DIFFICULTY</label>
+          <button class="diff-btn active" data-diff="easy">EASY</button>
+          <button class="diff-btn" data-diff="normal">NORMAL</button>
+          <button class="diff-btn" data-diff="hard">HARD</button>
+        </div>
+        <div id="keyboard-hint">Z–M = C4–B4 · Q–P = C5–E6 · [ ] = OCT</div>
+      </div>
+    </section>
+
+    <!-- RHYTHM + TEMPO BAR -->
+    <section id="rhythm-bar">
+      <div class="rbar-group">
+        <button class="transport-btn rhythm-play-btn" id="btn-rhythm-play">▶ BEAT</button>
+        <button class="transport-btn" id="btn-tap">TAP</button>
+        <button class="transport-btn" id="btn-metronome">♩ METRO</button>
+      </div>
+      <div class="rbar-group" id="tempo-group">
+        <label class="ctrl-label">BPM</label>
+        <input type="range" id="tempo-slider" min="40" max="240" value="120">
+        <span id="tempo-display">120</span>
+      </div>
+      <div class="rbar-group">
+        <label class="ctrl-label">MASTER</label>
+        <input type="range" id="master-vol" min="0" max="100" value="80">
+        <label class="ctrl-label">SUSTAIN</label>
+        <input type="range" id="sustain-ctrl" min="0" max="100" value="30">
+      </div>
+      <div class="rbar-group">
+        <label class="ctrl-label">LO-FI</label>
+        <input type="range" id="lofi-ctrl" min="0" max="100" value="40">
+        <label class="ctrl-label">VIBRATO</label>
+        <input type="range" id="vibrato-ctrl" min="0" max="100" value="20">
+      </div>
+    </section>
+
+    <!-- SEQUENCER BAR -->
+    <section id="seq-bar">
+      <div class="seq-group">
+        <div class="section-label">SEQUENCER</div>
+        <div class="seq-btns">
+          <button class="transport-btn rec-btn" id="btn-rec">⏺ REC</button>
+          <button class="transport-btn play-btn" id="btn-play">▶ PLAY</button>
+          <button class="transport-btn" id="btn-stop">■ STOP</button>
+          <button class="transport-btn" id="btn-clear">✕ CLR</button>
+          <button class="transport-btn loop-btn" id="btn-loop">↺ LOOP</button>
+          <button class="transport-btn" id="btn-quantize">Q OFF</button>
+        </div>
+        <div id="seq-counter">0 / 100 notes</div>
+      </div>
+      <div class="seq-group">
+        <div class="section-label">MEMORY SLOTS · click SAVE · shift+click LOAD</div>
+        <div class="seq-btns" id="slot-buttons">
+          <button class="slot-btn active-slot" data-slot="0">SL1 —</button>
+          <button class="slot-btn" data-slot="1">SL2 —</button>
+          <button class="slot-btn" data-slot="2">SL3 —</button>
+          <button class="slot-btn" data-slot="3">SL4 —</button>
+        </div>
+        <div class="seq-btns" style="margin-top:4px">
+          <button class="transport-btn" id="btn-export">⬇ EXPORT</button>
+          <button class="transport-btn" id="btn-import">⬆ IMPORT</button>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- end device-body -->
+
+  <!-- ===================== MODALS ===================== -->
+
+  <!-- LESSON MODAL -->
+  <div id="modal-lesson" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">♪ LESSON MODE</span>
+        <button class="modal-close" data-target="modal-lesson">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="lesson-tabs">
+          <button class="ltab active" data-tab="archive">ARCHIVE ALL</button>
+          <button class="ltab" data-tab="built-in">MODEL SONGS</button>
+          <button class="ltab" data-tab="custom">MY SONGS</button>
+        </div>
+        <div id="lesson-song-list"></div>
+        <div id="lesson-mode-row">
+          <button class="lmode-btn active" data-mode="watch">WATCH</button>
+          <button class="lmode-btn" data-mode="follow">FOLLOW</button>
+          <button class="lmode-btn" data-mode="practice">PRACTICE</button>
+          <button class="lmode-btn" data-mode="challenge">CHALLENGE</button>
+          <button class="lmode-btn" data-mode="slow">SLOW</button>
+        </div>
+        <div id="lesson-mode-desc">WATCH: app plays and lights keys.</div>
+        <div class="lesson-action-row">
+          <button id="btn-lesson-start" class="big-btn">▶ START</button>
+          <button id="btn-lesson-cancel" class="big-btn danger">■ STOP</button>
+        </div>
+        <div id="lesson-result" class="hidden">
+          <div id="lesson-stars-display"></div>
+          <div id="lesson-result-details"></div>
+          <button id="btn-lesson-retry" class="big-btn" style="margin-top:8px">↺ RETRY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SONG EDITOR MODAL -->
+  <div id="modal-song-editor" class="modal hidden">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <span class="modal-title">✏ SONG EDITOR</span>
+        <button class="modal-close" data-target="modal-song-editor">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="se-toolbar">
+          <input type="text" id="se-song-name" placeholder="Song name..." maxlength="30">
+          <div class="ctrl-group">
+            <label class="ctrl-label">TEMPO</label>
+            <input type="number" id="se-tempo" min="40" max="240" value="100" style="width:56px">
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">DIFF</label>
+            <select id="se-diff">
+              <option value="1">Easy ●</option>
+              <option value="2" selected>Normal ●●</option>
+              <option value="3">Hard ●●●</option>
+            </select>
+          </div>
+          <button class="transport-btn" id="se-listen">▶ LISTEN</button>
+          <button class="transport-btn" id="se-stop-listen">■</button>
+          <button class="transport-btn" id="se-save">💾 SAVE</button>
+          <button class="transport-btn" id="se-export-song">⬇ EXPORT</button>
+          <button class="transport-btn" id="se-import-song">⬆ IMPORT</button>
+          <button class="transport-btn danger-btn" id="se-clear">✕ CLEAR</button>
+        </div>
+        <div id="se-grid-wrap">
+          <div id="se-grid"></div>
+        </div>
+        <div id="se-note-controls">
+          <div class="ctrl-group">
+            <label class="ctrl-label">NOTE</label>
+            <select id="se-note-select"></select>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">DUR</label>
+            <select id="se-dur-select">
+              <option value="0.5">1/8</option>
+              <option value="1" selected>1/4</option>
+              <option value="1.5">3/8</option>
+              <option value="2">1/2</option>
+              <option value="3">3/4</option>
+              <option value="4">WHOLE</option>
+            </select>
+          </div>
+          <button class="transport-btn" id="se-add-note">+ ADD</button>
+          <button class="transport-btn" id="se-del-note">- DEL LAST</button>
+        </div>
+        <div id="se-saved-songs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RHYTHM EDITOR MODAL -->
+  <div id="modal-rhythm-editor" class="modal hidden">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <span class="modal-title">⬛ STEP SEQUENCER — RHYTHM EDITOR</span>
+        <button class="modal-close" data-target="modal-rhythm-editor">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="re-toolbar">
+          <input type="text" id="re-name" placeholder="Pattern name..." maxlength="20">
+          <div class="ctrl-group">
+            <label class="ctrl-label">STEPS</label>
+            <select id="re-steps">
+              <option value="8">8</option>
+              <option value="12">12</option>
+              <option value="16" selected>16</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">SIG</label>
+            <select id="re-sig">
+              <option value="2">2/4</option>
+              <option value="3">3/4</option>
+              <option value="4" selected>4/4</option>
+            </select>
+          </div>
+          <button class="transport-btn" id="re-play">▶ PREVIEW</button>
+          <button class="transport-btn" id="re-stop">■</button>
+          <button class="transport-btn" id="re-save">💾 USE PATTERN</button>
+          <button class="transport-btn danger-btn" id="re-clear-all">✕ CLEAR</button>
+        </div>
+        <div id="re-grid"></div>
+        <div id="re-saved-label" style="margin-top:10px;font-size:.6rem;color:var(--label)">CUSTOM PATTERNS</div>
+        <div id="re-saved-patterns"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARCADE MODAL -->
+  <div id="modal-arcade" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">🕹 ARCADE MODE</span>
+        <button class="modal-close" data-target="modal-arcade">✕</button>
+      </div>
+      <div class="modal-body" id="arcade-body">
+        <div id="arcade-pre">
+          <div id="arcade-highscores"></div>
+          <div id="arcade-song-pick"></div>
+          <button id="btn-arcade-start" class="big-btn">▶ START ARCADE</button>
+        </div>
+        <div id="arcade-hud" class="hidden">
+          <div id="arcade-score-display">0</div>
+          <div id="arcade-combo-display">COMBO ×1</div>
+          <div id="arcade-lives-display">♥♥♥</div>
+          <div id="arcade-progress-bar"><div id="arcade-progress-fill"></div></div>
+          <div id="arcade-note-name"></div>
+          <button id="btn-arcade-quit" class="big-btn danger" style="margin-top:12px">✕ QUIT</button>
+        </div>
+        <div id="arcade-result" class="hidden">
+          <div id="arcade-result-title"></div>
+          <div id="arcade-result-score"></div>
+          <div id="arcade-result-combo"></div>
+          <button id="btn-arcade-retry" class="big-btn" style="margin-top:10px">↺ RETRY</button>
+          <button id="btn-arcade-back" class="big-btn" style="margin-top:6px">← BACK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESETS MODAL -->
+  <div id="modal-presets" class="modal hidden">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <span class="modal-title">◈ SOUND PRESETS</span>
+        <button class="modal-close" data-target="modal-presets">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="preset-list"></div>
+        <hr style="border-color:var(--btn-border);margin:12px 0">
+        <div id="preset-editor">
+          <div class="section-label">EDIT PRESET — <span id="preset-editing-name">select a preset</span></div>
+          <div id="preset-params"></div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="big-btn" id="btn-preset-apply">▶ APPLY</button>
+            <button class="big-btn" id="btn-preset-save-custom">💾 SAVE AS CUSTOM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MUSEUM MODAL -->
+  <div id="modal-museum" class="modal hidden">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <span class="modal-title">⊞ MUSEUM — IMAGINARY VINTAGE KEYBOARDS</span>
+        <button class="modal-close" data-target="modal-museum">✕</button>
+      </div>
+      <div class="modal-body" id="museum-content"></div>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENTS MODAL -->
+  <div id="modal-achievements" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">🏆 ACHIEVEMENTS</span>
+        <button class="modal-close" data-target="modal-achievements">✕</button>
+      </div>
+      <div class="modal-body" id="achievements-content"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">⚙ SETTINGS &amp; FX</span>
+        <button class="modal-close" data-target="modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <label>Polyphony</label>
+          <select id="poly-select"><option value="1">Mono</option><option value="3">Soft Poly (3v)</option></select>
+        </div>
+        <div class="setting-row">
+          <label>Tune (cents)</label>
+          <input type="range" id="tune-ctrl" min="-50" max="50" value="0">
+          <span id="tune-display">0¢</span>
+        </div>
+        <div class="setting-row">
+          <label>Analog Drift</label>
+          <input type="range" id="drift-ctrl" min="0" max="100" value="20">
+          <span id="drift-display">20</span>
+        </div>
+        <div class="setting-row">
+          <label>Filter Cutoff</label>
+          <input type="range" id="filter-ctrl" min="0" max="100" value="70">
+          <span id="filter-display">70</span>
+        </div>
+        <div class="setting-row">
+          <label>Quantize</label>
+          <select id="quantize-grid">
+            <option value="0">Off</option>
+            <option value="0.25">1/16</option>
+            <option value="0.5" selected>1/8</option>
+            <option value="1">1/4</option>
+          </select>
+        </div>
+        <hr style="border-color:var(--btn-border);margin:12px 0">
+        <button id="btn-reset" class="big-btn danger">⚠ RESET ALL DATA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div id="modal-help" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">? HELP &amp; KEYBOARD</span>
+        <button class="modal-close" data-target="modal-help">✕</button>
+      </div>
+      <div class="modal-body" id="help-content">
+        <h3>Computer Keyboard</h3>
+        <div id="keymap-visual"></div>
+        <h3>Controls</h3>
+        <ul>
+          <li><b>Play:</b> Click/tap keys or use keyboard shortcuts.</li>
+          <li><b>Octave:</b> OCT▼/▲ buttons or [ / ] keys.</li>
+          <li><b>Difficulty:</b> EASY / NORMAL / HARD affects lesson scoring and arcade lives.</li>
+          <li><b>REC:</b> Record notes (free or quantized). PLAY to replay. LOOP to loop.</li>
+          <li><b>Q OFF/ON:</b> Toggle quantize on recording.</li>
+          <li><b>Slots:</b> Click = SAVE · Shift+click = LOAD.</li>
+          <li><b>LESSON:</b> Pick a song + mode, press START. Follow the lights.</li>
+          <li><b>ARCADE:</b> Fast-paced scored mode with lives and combos.</li>
+          <li><b>SONGS:</b> Build your own lesson songs in the step editor.</li>
+          <li><b>BEATS:</b> Design custom rhythm patterns in the step sequencer.</li>
+          <li><b>PRESETS:</b> Edit voice parameters and save custom sounds.</li>
+          <li><b>PERF:</b> Full-screen performance mode.</li>
+          <li><b>AWARDS:</b> Track achievements unlocked by playing.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+</div><!-- end #app -->
+
+<script src="app.js" defer></script>
+</body>
+</html>
